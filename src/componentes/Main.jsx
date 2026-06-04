@@ -28,6 +28,44 @@ export default function Main() {
        
     }, [])
 
+    useEffect(() => {
+
+    if (searchTerm.trim() === "") {
+        return
+    }
+
+    const timer = setTimeout(() => {
+
+        setLoading(true)
+        setError("")
+
+        fetch(
+            `https://restcountries.com/v3.1/name/${searchTerm}?fields=name,capital,currencies`
+        )
+        .then(res => {
+            if(!res.ok) {
+                throw Error("Country not found")
+            }
+
+            return res.json()
+        })
+        .then(data => {
+            setCountries(data)
+            setLoading(false)
+        })
+        .catch(err => {
+            setError(err.message)
+            setLoading(false)
+        })
+
+    }, 500)
+
+    return () => {
+        clearTimeout(timer)
+    }
+
+}, [searchTerm])
+
    
     function searchCountry(event) {
         event.preventDefault()
@@ -66,7 +104,7 @@ export default function Main() {
     return (
         <main>
 
-         <form onSubmit={searchCountry}>
+         
 
                 <input
                     type="text"
@@ -77,9 +115,9 @@ export default function Main() {
                     }
                 />
 
-                <button>Search</button>
+                
 
-            </form>
+           
           {countries.slice(0, 10).map(country => (
                 <CountryItem 
                     key={country.name.common}
